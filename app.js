@@ -32,7 +32,7 @@ const map = new maplibregl.Map({
   pitch:60,
   bearing:-15,
   antialias:true,
-  cooperativeGestures:true
+  cooperativeGestures:false
 });
 
 // NavigationControl پیش‌فرض حذف شده تا دکمه‌های بزرگ‌نمایی تکراری نباشند.
