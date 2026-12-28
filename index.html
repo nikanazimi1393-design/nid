@@ -2,41 +2,61 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#101827">
-  <meta name="description" content="Nikan 3D Maps - نقشه و مسیریاب سه‌بعدی مبتنی بر OpenStreetMap">
+  <meta name="description" content="Nikan 3D Maps - نقشه سه‌بعدی و راهنمای مسیر فارسی">
   <title>Nikan 3D Maps | مسیریاب سه‌بعدی</title>
-  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main id="map" aria-label="نقشه سه‌بعدی"></main>
+
   <header class="topbar">
-    <div class="brand"><span class="brand-mark">N</span><div><b>Nikan 3D Maps</b><small>مسیریاب سه‌بعدی</small></div></div>
-    <form id="search-form" class="search">
-      <input id="destination" type="search" placeholder="نام شهر، خیابان یا مقصد..." autocomplete="off">
+    <div class="brand">
+      <span class="brand-mark">N</span>
+      <div><b>Nikan 3D Maps</b><small>مسیریاب سه‌بعدی</small></div>
+    </div>
+    <form id="search-form" class="search" role="search">
+      <input id="destination" type="search" placeholder="مقصد را جست‌وجو کن..." autocomplete="off" aria-label="جست‌وجوی مقصد">
       <button type="submit" aria-label="جست‌وجو">⌕</button>
     </form>
-    <div id="search-results" class="results hidden"></div>
+    <div id="search-results" class="results hidden" role="listbox"></div>
   </header>
-  <section class="route-card">
-    <div class="route-title"><span class="pulse"></span><b>مسیریابی</b></div>
-    <div id="status" role="status">در حال بارگذاری نقشه...</div>
+
+  <section class="route-card" aria-label="مسیریابی">
+    <div class="route-title"><span class="pulse"></span><b>مسیریابی</b><span id="route-state">آماده</span></div>
+    <div id="status" role="status" aria-live="polite">در حال بارگذاری نقشه...</div>
+
+    <div id="guidance-panel" class="guidance-panel hidden" aria-live="polite">
+      <div id="guidance-icon" class="guidance-icon">↑</div>
+      <div class="guidance-copy">
+        <b id="guidance-main">مسیر آماده است</b>
+        <small id="guidance-sub">راهنمای پیچ بعدی</small>
+      </div>
+    </div>
+
+    <div class="route-info hidden" id="route-info"></div>
     <div class="route-actions">
       <button id="locate-btn" class="secondary" type="button">مکان من</button>
       <button id="route-btn" class="primary" type="button" disabled>محاسبه مسیر</button>
+      <button id="voice-toggle" class="voice-btn" type="button" aria-pressed="false" title="روشن یا خاموش کردن راهنمای صوتی">🔇</button>
     </div>
-    <div id="route-info" class="route-info hidden"></div>
+    <div class="assistant-note">راهنمای خودکار فارسی · راست، چپ و مستقیم</div>
   </section>
+
   <nav class="map-controls" aria-label="کنترل نقشه">
-    <button id="tilt-btn" type="button" title="تغییر زاویه">3D</button>
+    <button id="tilt-btn" type="button" title="تغییر زاویه نقشه">3D</button>
     <button id="follow-btn" type="button" title="دنبال‌کردن خودرو">◎</button>
+    <button id="north-btn" type="button" title="بازگشت به شمال">N</button>
     <button id="zoom-in" type="button" title="بزرگ‌نمایی">+</button>
     <button id="zoom-out" type="button" title="کوچک‌نمایی">−</button>
   </nav>
-  <div class="attribution">© OpenStreetMap contributors · OpenFreeMap</div>
-  <script src="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+  <script src="https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
