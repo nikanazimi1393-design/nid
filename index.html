@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Nikan 3D Maps - نقشه و مسیریاب سه‌بعدی مبتنی بر OpenStreetMap">
+  <title>Nikan 3D Maps | مسیریاب سه‌بعدی</title>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="map" aria-label="نقشه سه‌بعدی"></main>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">N</span><div><b>Nikan 3D Maps</b><small>مسیریاب سه‌بعدی</small></div></div>
+    <form id="search-form" class="search">
+      <input id="destination" type="search" placeholder="نام شهر، خیابان یا مقصد..." autocomplete="off">
+      <button type="submit" aria-label="جست‌وجو">⌕</button>
+    </form>
+    <div id="search-results" class="results hidden"></div>
+  </header>
+  <section class="route-card">
+    <div class="route-title"><span class="pulse"></span><b>مسیریابی</b></div>
+    <div id="status" role="status">در حال بارگذاری نقشه...</div>
+    <div class="route-actions">
+      <button id="locate-btn" class="secondary" type="button">مکان من</button>
+      <button id="route-btn" class="primary" type="button" disabled>محاسبه مسیر</button>
+    </div>
+    <div id="route-info" class="route-info hidden"></div>
+  </section>
+  <nav class="map-controls" aria-label="کنترل نقشه">
+    <button id="tilt-btn" type="button" title="تغییر زاویه">3D</button>
+    <button id="follow-btn" type="button" title="دنبال‌کردن خودرو">◎</button>
+    <button id="zoom-in" type="button" title="بزرگ‌نمایی">+</button>
+    <button id="zoom-out" type="button" title="کوچک‌نمایی">−</button>
+  </nav>
+  <div class="attribution">© OpenStreetMap contributors · OpenFreeMap</div>
+  <script src="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
