@@ -1,5 +1,6 @@
 /* Nikan 3D Maps - Persian navigation build */
-"use strict";
+import * as maplibregl from "https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.mjs";
+
 
 const $ = id => document.getElementById(id);
 const statusEl = $("status");
