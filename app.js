@@ -3,7 +3,7 @@
 const $ = id => document.getElementById(id);
 const statusEl = $("status"), resultsEl = $("search-results"), routeBtn = $("route-btn");
 let destination = null, routeCoordinates = [], carPosition = null;
-let animationFrame = 0, isFollowing = false, is3D = true, carLayer;
+let animationFrame = 0, isFollowing = false, is3D = true, carLayer, homePosition = [51.389,35.689];
 
 const map = new maplibregl.Map({
   container:"map",
@@ -15,6 +15,7 @@ map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),"top-left
 map.addControl(new maplibregl.AttributionControl({compact:true}),"bottom-right");
 
 map.on("load",()=>{
+  homePosition=map.getCenter().toArray();
   ensure3DBuildings();
   addCarLayer();
   statusEl.textContent="نقشه آماده است. مقصد را جست‌وجو کن یا روی نقشه بزن.";
@@ -133,7 +134,7 @@ $("locate-btn").addEventListener("click",()=>{
   statusEl.textContent="در حال دریافت موقعیت فعلی...";
   navigator.geolocation.getCurrentPosition(p=>{
     const lng=p.coords.longitude,lat=p.coords.latitude;
-    carPosition={lng,lat,bearing:0};
+    carPosition={lng,lat,bearing:0};homePosition=[lng,lat];
     map.flyTo({center:[lng,lat],zoom:17,pitch:is3D?62:0});
     statusEl.textContent="موقعیت فعلی ثبت شد؛ حالا مقصد را جست‌وجو کن.";
   },err=>{
@@ -164,8 +165,11 @@ routeBtn.addEventListener("click",async()=>{
 });
 function getStartPoint(){
   return new Promise(resolve=>{
-    if(!navigator.geolocation){resolve(map.getCenter().toArray());return;}
-    navigator.geolocation.getCurrentPosition(p=>resolve([p.coords.longitude,p.coords.latitude]),()=>resolve(map.getCenter().toArray()),{enableHighAccuracy:true,timeout:6000});
+    if(!navigator.geolocation){resolve(homePosition);return;}
+    navigator.geolocation.getCurrentPosition(p=>{
+      homePosition=[p.coords.longitude,p.coords.latitude];
+      resolve(homePosition);
+    },()=>resolve(homePosition),{enableHighAccuracy:true,timeout:6000});
   });
 }
 function boundsOf(coords){
