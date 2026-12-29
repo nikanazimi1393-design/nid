@@ -406,22 +406,50 @@ function updateGuidanceDisplay(){
   icon.textContent=m.includes("left")?"↰":m.includes("right")?"↱":next.type==="arrive"?"✓":"↑";
 }
 
+let selectedSpeechVoice=null;
+let speechQueueTimer=0;
+
+function loadSpeechVoice(){
+  if(!("speechSynthesis" in window))return [];
+  const voices=window.speechSynthesis.getVoices()||[];
+  selectedSpeechVoice=
+    voices.find(voice=>/^fa([-_]|$)/i.test(voice.lang||""))||
+    voices.find(voice=>voice.default)||
+    voices[0]||null;
+  return voices;
+}
+
+if("speechSynthesis" in window){
+  loadSpeechVoice();
+  window.speechSynthesis.onvoiceschanged=loadSpeechVoice;
+}
+
 function speak(text){
   if(!voiceEnabled||!("speechSynthesis" in window))return;
-  window.speechSynthesis.cancel();
-  const utterance=new SpeechSynthesisUtterance(text);
-  utterance.lang="fa-IR";
-  utterance.rate=0.93;
-  utterance.pitch=1;
-  const voices=window.speechSynthesis.getVoices();
-  const persianVoice=voices.find(voice=>voice.lang&&voice.lang.toLowerCase().startsWith("fa"));
-  if(persianVoice)utterance.voice=persianVoice;
-  window.speechSynthesis.speak(utterance);
+  if(speechQueueTimer)clearTimeout(speechQueueTimer);
+  const synth=window.speechSynthesis;
+  synth.cancel();
+  // Android Chrome sometimes needs a short pause after cancel() before speak().
+  speechQueueTimer=setTimeout(()=>{
+    const utterance=new SpeechSynthesisUtterance(String(text));
+    utterance.lang=selectedSpeechVoice?.lang||"fa-IR";
+    utterance.rate=0.88;
+    utterance.pitch=1;
+    utterance.volume=1;
+    if(selectedSpeechVoice)utterance.voice=selectedSpeechVoice;
+    utterance.onstart=()=>{statusEl.textContent="راهنمای صوتی فعال است.";};
+    utterance.onerror=event=>{
+      console.warn("Speech synthesis error:",event.error);
+      statusEl.textContent="پخش صدا انجام نشد. صدای متن‌خوان فارسی دستگاه و صدای رسانه را بررسی کن.";
+    };
+    synth.resume();
+    synth.speak(utterance);
+  },180);
 }
 
 $("voice-toggle").addEventListener("click",()=>{
-  if(!("speechSynthesis" in window)){
-    statusEl.textContent="این مرورگر از راهنمای صوتی پشتیبانی نمی‌کند.";
+  if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){
+    statusEl.textContent="این مرورگر قابلیت خواندن متن را ندارد.";
     return;
   }
   voiceEnabled=!voiceEnabled;
@@ -430,9 +458,18 @@ $("voice-toggle").addEventListener("click",()=>{
   button.setAttribute("aria-pressed",String(voiceEnabled));
   button.textContent=voiceEnabled?"🔊":"🔇";
   button.title=voiceEnabled?"خاموش کردن راهنمای صوتی":"روشن کردن راهنمای صوتی";
-  $("guidance-sub").textContent=voiceEnabled?"راهنمای صوتی فارسی روشن است":"راهنمای صوتی خاموش است";
-  if(voiceEnabled)speak("راهنمای صوتی فارسی روشن شد.");
-  else window.speechSynthesis.cancel();
+  if(voiceEnabled){
+    const voices=loadSpeechVoice();
+    $("guidance-sub").textContent=voices.some(v=>/^fa([-_]|$)/i.test(v.lang||""))
+      ?"صدای فارسی پیدا شد؛ در حال آزمایش صدا"
+      :"صدای فارسی دستگاه پیدا نشد؛ صدای پیش‌فرض برای آزمایش استفاده می‌شود";
+    speak("سلام. راهنمای صوتی نیکان مپس فعال شد.");
+  }else{
+    if(speechQueueTimer)clearTimeout(speechQueueTimer);
+    window.speechSynthesis.cancel();
+    $("guidance-sub").textContent="راهنمای صوتی خاموش است";
+    statusEl.textContent="راهنمای صوتی خاموش شد.";
+  }
 });
 
 function pauseCar(){
